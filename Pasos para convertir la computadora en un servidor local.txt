@@ -1,0 +1,142 @@
+FASE A: Configuración de Seguridad (Solo una vez)
+Windows por defecto protege la computadora y rechaza conexiones externas. Debemos abrirle una "puerta" para que deje entrar a los demás al puerto 8000.
+
+1. Abrir el Puerto en el Firewall
+Presiona la tecla Windows, escribe "Firewall de Windows Defender con seguridad avanzada" y abre esa opción.
+
+En el menú izquierdo, haz clic en Reglas de entrada (Inbound Rules).
+
+En el menú derecho, haz clic en Nueva Regla....
+
+Selecciona la opción Puerto y dale a Siguiente.
+
+Selecciona TCP y en "Puertos locales específicos" escribe: 8000. Dale a Siguiente.
+
+Selecciona Permitir la conexión. Dale a Siguiente.
+
+Marca las 3 casillas (Dominio, Privado, Público). Dale a Siguiente.
+
+En Nombre ponle: SERVIDOR DATA MANAGER.
+
+Dale a Finalizar.
+
+FASE B: Identificación del Servidor (Rutina Diaria)
+Como la computadora de la empresa probablemente usa DHCP (la red le asigna una dirección automática), la "dirección de casa" del servidor puede cambiar si se va la luz o reinician el router.
+
+2. Averiguar la IP del Día
+Conecta la computadora Servidor a la red (preferiblemente por cable de red para que sea más estable, o Wi-Fi si no hay cable).
+
+Abre PowerShell o CMD.
+
+Escribe el comando:
+ipconfig
+
+Busca donde diga "Adaptador de Ethernet" (si es cable) o "Wi-Fi".
+
+Anota el número que dice Dirección IPv4.
+
+Ejemplo: 192.168.1.45 (Este número es la "Matrícula" del servidor hoy).
+
+2.1. Colocar una IP estática:
+PASO 1: Buscar el dato que nos falta (Puerta de Enlace)
+Necesitamos saber la dirección del router para no perder internet.
+
+Presiona la tecla Windows + R.
+
+Escribe cmd y presiona Enter.
+
+Escribe ipconfig y dale Enter.
+
+Busca donde dice Puerta de enlace predeterminada.
+
+Casi seguro será 192.168.1.1, pero confírmalo.
+
+PASO 2: Configurar la IP Estática en Windows
+Presiona Windows + R.
+
+Escribe ncpa.cpl y dale Enter. (Esto abre directo tus conexiones de red).
+
+Haz clic derecho sobre tu red Wi-Fi y selecciona Propiedades.
+
+En la lista, busca y haz un solo clic en Protocolo de Internet versión 4 (TCP/IPv4).
+
+Haz clic en el botón Propiedades.
+
+Ahora marca la opción "Usar la siguiente dirección IP" y llena los cuadros así:
+
+Dirección IP: 192.168.1.200 (Esta será tu nueva dirección fija).
+
+Máscara de subred: 255.255.255.0 (Se llena sola al hacer clic).
+
+Puerta de enlace predeterminada: Escribe la IP que encontraste en el Paso 1 (usualmente 192.168.1.1).
+
+Más abajo, marca "Usar las siguientes direcciones de servidor DNS" (para que el internet vuele):
+
+Servidor DNS preferido: 8.8.8.8 (Google)
+
+Servidor DNS alternativo: 8.8.4.4
+
+Marca la casilla "Validar configuración al salir" y dale Aceptar.
+
+PASO 3: Actualizar tu Proyecto Laravel
+Como cambiamos la "matrícula" del servidor de .127 a .200, debes avisarle a Laravel.
+
+Ve a tu carpeta de proyecto en VS Code.
+
+Abre el archivo .env.
+
+Actualiza la línea APP_URL:
+
+APP_URL=http://192.168.1.200:8000
+
+Limpia la caché en la terminal:
+
+php artisan config:clear
+
+FASE C: Configuración del Proyecto
+3. Actualizar el archivo .env
+Laravel necesita saber en qué dirección está viviendo para generar los enlaces correctamente.
+
+Ve a la carpeta del proyecto: C:\xampp\htdocs\inventario-laravel
+
+Abre el archivo .env con el Bloc de Notas.
+
+Busca la línea APP_URL.
+
+Cámbiala usando la IP que encontraste en el paso anterior:
+APP_URL=http://192.168.1.45:8000
+
+(Reemplaza 192.168.1.45 por la IP real de esa máquina).
+
+Guarda el archivo.
+
+FASE D: Encender el Servidor
+Aquí usamos el comando especial que le dice a Laravel: "No escuches solo a mí (localhost), escucha a todo el mundo (0.0.0.0)".
+
+4. Ejecutar el Comando (o usar el acceso directo)
+Si creaste el archivo .bat (Iniciar Sistema.bat) como te enseñé antes, ya está configurado. Solo dale doble clic.
+Si lo vas a hacer manual por consola:
+
+Abre PowerShell en la carpeta del proyecto.
+
+Ejecuta:php artisan serve --host=0.0.0.0 --port=8000
+
+FASE E: Conexión de los Clientes (La Prueba)
+Ahora ve a otra computadora o usa tu celular:
+
+Asegúrate de estar conectado al mismo Wi-Fi o red cableada que el servidor.
+
+Abre el navegador (Chrome).
+
+Escribe la IP del servidor y el puerto: http://192.168.1.45:8000 <-- Acá con la Ip correspondiente.
+
+¡Si carga el sistema, felicidades! Has creado un servidor local exitosamente.
+
+Resumen para el Director (Usuario Final)
+Tú como técnico configuras la FASE A. Al Cliente solo le enseñas a hacer esto:
+
+Doble clic en el icono "INICIAR SISTEMA".
+
+Si la dirección IP cambió, tú (o el encargado de informática) actualizas el .env.
+
+Los demás entran con la dirección IP.

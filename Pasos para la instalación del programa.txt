@@ -1,0 +1,138 @@
+FASE 1: Los Instaladores (Pre-requisitos)
+Instala estos programas en la computadora del colegio en este orden:
+
+PostgreSQL: (El motor de la Base de Datos).
+
+Al instalar, te pedirá una clave para el superusuario. (Pondremos postgres y la clase será "1234") y ANÓTALA.
+
+XAMPP: (El servidor PHP).
+
+Instálalo en C:\xampp.
+
+Composer: (El gestor de Laravel).
+
+Dale "Siguiente" a todo.
+
+FASE 2: Configuración Vital de XAMPP (¡Muy Importante!)
+Por defecto, XAMPP trae desactivada la conexión con PostgreSQL. Debemos activarla o dará error.
+
+Ve a la carpeta: C:\xampp\php\
+
+Busca el archivo llamado php.ini (puede decir "Opciones de configuración").
+
+Ábrelo con el Bloc de Notas.
+
+Presiona CTRL + B y busca: extension=pgsql
+
+Quítale el punto y coma (;) que tiene al principio para descomentarlo.
+
+Haz lo mismo con extension=pdo_pgsql.
+
+Debe quedar así (sin el ; adelante):
+extension=pdo_pgsql
+extension=pgsql
+
+Guarda el archivo y ciérralo.
+FASE 3: Crear la Base de Datos
+Abre el programa pgAdmin 4 (se instaló con PostgreSQL).
+
+En la izquierda, clic derecho en Databases > Create > Database.
+
+Nombre: inventario_viveres
+
+Clic en Save.
+luego, importar la base de datos dentro del archivo inventario-laravel.
+
+FASE 4: Mover el Proyecto
+Copia tu carpeta del proyecto (inventario-laravel) desde tu pendrive.
+
+Pégala exactamente en: C:\xampp\htdocs\
+
+La ruta final debe quedar así: C:\xampp\htdocs\inventario-laravel
+
+FASE 5: Configurar el Entorno (.env)
+Entra a la carpeta C:\xampp\htdocs\inventario-laravel.
+
+Busca el archivo .env. Si no está, copia y pega el .env.example y renómbralo a .env.
+
+Ábrelo con Bloc de Notas y configura la parte de la base de datos:
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=inventario_viveres      <-- El nombre que creaste en la Fase 3
+DB_USERNAME=postgres
+DB_PASSWORD=1234
+
+(Guarda los cambios).
+
+FASE 6: Inicialización de Fábrica (Comandos de PowerShell)
+En este paso borraremos cualquier "basura" de pruebas y dejaremos el sistema listo para entregar.
+
+Abre PowerShell o CMD como Administrador.
+
+Ejecuta estos comandos en orden (espera que termine cada uno):
+
+Paso A: Entrar a la carpeta del proyecto
+
+PowerShell
+
+cd C:\xampp\htdocs\inventario-laravel
+Paso B: Generar la llave de encriptación única
+
+PowerShell
+
+php artisan key:generate
+Paso C: COMANDO DE LIMPIEZA TOTAL (Formateo) Este comando borra todas las tablas de la base de datos y las vuelve a crear en blanco (cero ventas, cero productos).
+
+PowerShell
+
+php artisan migrate:fresh
+(Verás varias líneas verdes diciendo "Dropped..." y luego "Migrated...").
+
+Paso D: COMANDO DE USUARIO ADMIN Este comando activa el "Semillero" (Seeder) que creamos, inyectando el usuario Administrador por defecto.
+
+PowerShell
+
+php artisan db:seed
+(Debe salir el mensaje: "Database seeding completed successfully").
+
+📝 Nota para el Cliente:
+
+Usuario: admin@sistema.com
+
+Contraseña: admin123
+
+Paso E: Limpieza final de caché
+
+PowerShell
+
+php artisan optimize:clear
+
+FASE 7: El Acceso Directo para el Cliente (El toque final)
+Para que el director no tenga que hacer nada técnico, créale el botón mágico.
+
+Ve al Escritorio de la PC.
+
+Clic derecho > Nuevo > Documento de Texto.
+
+Pega este código exacto:
+@echo off
+TITLE SERVIDOR SISTEMA DE INVENTARIO
+COLOR 0A
+echo ==========================================
+echo    INICIANDO SISTEMA DE INVENTARIO
+echo ==========================================
+echo.
+echo NO CIERRE ESTA VENTANA NEGRA.
+echo Si la cierra, el sistema dejara de funcionar.
+echo.
+echo Iniciando navegador...
+timeout /t 2 >nul
+start chrome http://192.168.1.200:8000/login <-- Acá cambia dependiendo de la ip del cliente.
+
+echo Iniciando servidor Laravel...
+cd C:\xampp\htdocs\inventario-laravel
+php artisan serve --host=0.0.0.0 --port=8000
+Guarda el archivo.
+
+Cámbiale el nombre a: INICIAR SISTEMA INVENTARIO.bat (El icono debe cambiar a unas tuerquitas o ventana de sistema).

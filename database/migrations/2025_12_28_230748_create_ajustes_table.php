@@ -1,0 +1,36 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up()
+{
+    Schema::create('ajustes', function (Blueprint $table) {
+        $table->id();
+        // Relaciones
+        $table->foreignId('producto_id')->constrained('productos')->onDelete('cascade');
+        $table->foreignId('user_id')->constrained('users'); // Para saber QUIÉN hizo el ajuste
+        
+        // Datos del movimiento
+        $table->integer('cantidad'); // Siempre guardaremos positivo aquí
+        $table->enum('tipo', ['ENTRADA', 'SALIDA']); // Entrada (sobrante/compra sin factura) o Salida (merma/robo)
+        $table->string('motivo'); // Ej: "Vencido", "Robo", "Uso Interno", "Conteo Inicial"
+        
+        $table->timestamps();
+    });
+}
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('ajustes');
+    }
+};
